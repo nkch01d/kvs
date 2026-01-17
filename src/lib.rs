@@ -1,13 +1,15 @@
 use std::collections::HashMap;
 
+pub mod cli;
+
 pub struct KvStore {
-    store: HashMap<String, String>
+    store: HashMap<String, String>,
 }
 
 impl KvStore {
     pub fn new() -> KvStore {
         KvStore {
-            store: HashMap::new()
+            store: HashMap::new(),
         }
     }
 
@@ -20,6 +22,6 @@ impl KvStore {
     }
 
     pub fn remove(&mut self, key: String) -> Option<String> {
-       self.store.remove(&key)
+        self.store.remove(&key)
     }
 }
