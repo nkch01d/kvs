@@ -6,7 +6,7 @@ use thiserror::Error;
 
 /// Error enum that represents all possible errors in KvStore
 ///
-/// For now I have super vague ideas about error handling in Rust
+/// For now I have super vague understanding about "proper" error handling in Rust
 /// Will be improved in the future
 #[derive(Error, Debug)]
 pub enum KvError {
