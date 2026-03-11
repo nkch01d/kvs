@@ -1,7 +1,10 @@
 //! Kv store backend
 
-use std::{io, path::Path};
+use std::io::BufWriter;
+use std::time::{SystemTime, UNIX_EPOCH};
+use std::{fs::File, io, path::Path};
 
+use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
 /// Error enum that represents all possible errors in KvStore
@@ -30,6 +33,44 @@ pub enum KvError {
 /// Result type returned from all methods of [`KvStore`]
 pub type Result<T> = std::result::Result<T, KvError>;
 
+fn get_timestamp_ms() -> u128 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .expect("SystemTime went backwards")
+        .as_millis()
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+struct LogEntry {
+    crc: u64,
+    timestamp: u128,
+    key_size: u64,
+    value_size: u64,
+    key: &[u8],
+    value: &[u8],
+}
+
+impl LogEntry {
+    pub fn new(key: &[u8], value: &[u8]) {
+        LogEntry {
+            crc: 0,
+            timestamp: get_timestamp_ms(),
+            key_size: key.len(),
+            value_size: val.len(),
+            key,
+            value,
+        }
+    }
+}
+
+type IndexKey = String;
+struct IndexValue {
+    value_size: u64,
+    value_pos: u64,
+    timestamp: u128,
+    file_id: File,
+}
+
 /// In memory KV storage that uses the [`std::collections::HashMap`] internally
 ///
 /// # Examples
@@ -44,7 +85,11 @@ pub type Result<T> = std::result::Result<T, KvError>;
 /// kv.get(key.clone());
 /// kv.remove(key);
 /// ```
-pub struct KvStore {}
+pub struct KvStore {
+    store: HashMap<IndexKey, IndexValue>,
+    buff_writer: BufWriter<File>,
+    current_log_file: File,
+}
 
 impl KvStore {
     /// Creates KvStore by opening existing log file
